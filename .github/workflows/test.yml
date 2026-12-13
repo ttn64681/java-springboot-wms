@@ -9,9 +9,11 @@ jobs:
     # maven pre-installed in ubuntu-latest runners
     runs-on: ubuntu-latest
     steps:
-      - name: Setup JDK 25
+      - name: Checkout code
         # action to checkout code from repo
         uses: actions/checkout@v7
+      
+      - name: Setup JDK 25
         uses: actions/setup-java@v6
         with:
           # temurin is standard choice (pre-cached on runners)
