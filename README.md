@@ -1,2 +1,2 @@
-# java-oop-refresher
-Repo for practicing some java assignments.
+# Java Springboot WMS
+Simulating a basic warehouse management system in java springboot.
