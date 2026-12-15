@@ -108,8 +108,8 @@ public class MainTest {
             Map.entry("SKU-200", 4)
         ).forEach(e -> orders.put(e.getKey(), e.getValue()));
 
-        Order order1 = new Order(10, "Bob", 1);
-        Order order2 = new Order(3, "Alice", 2);
+        // Order order1 = new Order(10, "Bob", 1);
+        // Order order2 = new Order(3, "Alice", 2);
         Order order3 = new Order(11, "Bob", 3);
         Order order4 = new Order(11, "Bob", 3);
         assertEquals(order3, order4);
@@ -117,7 +117,22 @@ public class MainTest {
         
         
         // 5) create an urgency queue of Orders, handing out the most urgent one always.
+    }
 
+    @Test
+    @DisplayName("Test PickStrategy interface and StorageLocation abstract class and concrete Bin/PalletRack.")
+    void testStorageLocAndPickStrategy() {
+        List<StorageLocation> locations = List.of(
+            new Bin("A-01"),
+            new PalletRack("R-10")
+        );
+        for (StorageLocation l : locations) {
+            boolean canHold200 = l.canHold(200);
+            // System.out.println("Can %s hold 200? %B".formatted(l.code(), canHold200));
+            if (canHold200) { l.store(200); }
+            System.out.println(l.toString() + "\n");
+        }
 
+        assertThrows(IllegalStateException.class, () -> locations.get(0).store(60));
     }
 }

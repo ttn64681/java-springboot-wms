@@ -1,12 +1,25 @@
 package com.thainguyen.app;
 
-import com.thainguyen.app.model.Item;
+import com.thainguyen.app.model.*;
 // import com.thainguyen.app.model.Inventory;
-import com.thainguyen.app.record.Order;
+import com.thainguyen.app.record.*;
 import java.util.*;
 import java.math.BigDecimal;
 
 public class Main {
+    /**
+     * Prints a label, then the list of provided orders in a given order-strategu.
+     * @param label the label to add to the print statement
+     * @param strategy the sort/order strategy
+     * @param orders the list of orders
+     */
+    static void release(String label, PickStrategy strategy, List<Order> orders) {
+        List<Order> sortedOrders = strategy.sequence(orders);
+        List<Integer> ids = sortedOrders.stream()
+            .map(Order::id).toList();
+        System.out.println("%s: %s".formatted(label, ids));
+    }
+
     public static void main(String[] args) {
         System.out.println("================================================");
         Item item1 = new Item("SKU-1", "soap", new BigDecimal("20.00"));
@@ -92,16 +105,38 @@ public class Main {
 
         // 5) create an urgency queue of Orders, handing out the most urgent one always.
         Queue<Order> p = new PriorityQueue<>(q);
-        Order first = p.peek();
+        System.out.println("peek at priority queue (Bob): " + p.peek()); // Bob
         // StringBuilder sb = new StringBuilder();
         StringJoiner sj = new StringJoiner(" -> ");
         while (!p.isEmpty()) { 
             // sb.append(p.poll().id()).append(" -> "); 
             sj.add(String.valueOf(p.poll().id()));
         }
+
         // System.out.println("Most urgent to Least urgent: " + sb.toString());
         System.out.println("Most urgent to Least urgent: " + sj.toString() + "\n");
+        System.out.println("================================================\n");
 
+        List<StorageLocation> locations = List.of(
+            new Bin("A-01"),
+            new PalletRack("R-10")
+        );
+        for (StorageLocation l : locations) {
+            boolean canHold200 = l.canHold(200);
+            System.out.println("Can %s hold 200? %B".formatted(l.code(), canHold200));
+            System.out.println("capacity = " + l.capacity());
+            if (canHold200) { 
+                l.store(200); 
+            }
+            System.out.println(l.toString() + "\n");
+        }
 
+        release("FIFO", new FifoStrategy(), new ArrayList<Order>(q));
+        release("Priority", new PriorityStrategy(), new ArrayList<Order>(q));
+        release("By customer, Z to A", (os) -> {
+            return os.stream().sorted(Comparator.comparing(Order::customer).reversed()).toList();
+        }, new ArrayList<Order>(q));
+
+        
     }
 }
