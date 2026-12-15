@@ -14,7 +14,16 @@ public class Inventory {
      */
     public void receive(String sku, int qty) {
         if (qty <= 0) { throw new IllegalArgumentException("Quantity must be positive."); }
-        inventory.merge(sku, qty, (oldQty, newQty) -> oldQty + qty);
+        inventory.merge(sku, qty, Integer::sum);
+    }
+    /**
+     * Receive a hashmap of sku-qty pairs and merge it with the existing inventory.
+     * 
+     * @param inv the hashmap to merge into existing inventory
+     */
+    public void receive(HashMap<String, Integer> inv) {
+        if (inv == null || inv.isEmpty()) { return; }
+        inv.forEach((key, val) -> receive(key, val));
     }
 
     /**
